@@ -106,7 +106,51 @@
   };
 
   /* ── tabs over the picture of the app ── */
-  const tabs = all("[role=tab]"), shot = mixer($("#screen"), 13);
+  /* films of the app: only what is on the screen plays; the button or a press on the film stops it */
+  const stops = new Map(), seen = new Map();
+  const run = (box) => {
+    const on = $("video.on", box) ?? $("video", box), go = seen.get(box) && !stops.get(box) && !document.hidden;
+    all("video", box).forEach((v) => {
+      if (v === on && go) v.play().catch((e) => e.name === "NotAllowedError" && (stops.set(box, true), run(box))); // a phone that saves power waits for a press
+      else v.pause();
+    });
+    $(".hold", box).toggleAttribute("data-off", !!stops.get(box));
+    $(".hold", box).setAttribute("aria-label", stops.get(box) ? "Play the video" : "Pause the video");
+  };
+  const films = [$("#screen"), ...all(".film")];
+  films.forEach((box) => {
+    const b = document.createElement("button");
+    b.className = "hold";
+    b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4.4v16H6zM13.6 4H18v16h-4.4z"/><path fill="currentColor" d="M7 3.5 20 12 7 20.5z"/></svg>';
+    box.append(b);
+    stops.set(box, calm.matches);
+    const flip = () => { stops.set(box, !stops.get(box)); run(box); };
+    b.onclick = flip;
+    all("video", box).forEach((v) => (v.onclick = flip));
+    run(box);
+  });
+  opening.then(() => {
+    const near = new IntersectionObserver((list, o) => list.forEach((e) => {
+      if (!e.isIntersecting) return;
+      o.unobserve(e.target);
+      all("video[data-poster]", e.target).forEach((v) => (v.poster = v.dataset.poster));
+      if (!calm.matches) ($("video.on", e.target) ?? $("video", e.target)).preload = "auto";
+    }), { rootMargin: "700px" });
+    const watch = new IntersectionObserver((list) => list.forEach((e) => { seen.set(e.target, e.isIntersecting); run(e.target); }), { threshold: 0.3 });
+    films.forEach((box) => { near.observe(box); watch.observe(box); });
+  });
+  document.addEventListener("visibilitychange", () => films.forEach(run));
+
+  const tabs = all("[role=tab]"), reels = all("#screen video");
+  // once the first film plays, the others get ready, so a tab answers at once
+  reels[0].addEventListener("playing", () => navigator.connection?.saveData || reels.forEach((v) => (v.preload = "auto")), { once: true });
+  const shot = (n) => {
+    if (reels[n].classList.contains("on")) return;
+    if (reels[n].readyState) reels[n].currentTime = 0;
+    reels.forEach((v, i) => v.classList.toggle("on", i === n));
+    stops.set($("#screen"), false); // whoever picks a tab wants to see it move
+    run($("#screen"));
+  };
   const show = (n, focus) => {
     $(".tabs").style.setProperty("--i", n);
     tabs.forEach((t, i) => { t.setAttribute("aria-selected", i === n); t.tabIndex = i === n ? 0 : -1; });
@@ -144,6 +188,21 @@
     paintTo(n); mix.aim(n); mixing = true;
     if (!calm.matches) wave = { x: r.left + r.width / 2, y: r.top + r.height / 2, t: 0 };
   }));
+
+  /* ── covers turn over like in the player of the app ── */
+  const tiles = all(".covers img");
+  let spare = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 15, 16], tile = 0, turning = false;
+  new IntersectionObserver(([e]) => (turning = e.isIntersecting), { threshold: 0.3 }).observe($(".covers"));
+  if (!calm.matches) setInterval(async () => {
+    if (!turning || document.hidden) return;
+    const img = tiles[[0, 4, 2, 3, 1, 5][tile++ % 6]], next = new Image(), n = spare.shift();
+    next.src = `covers/${n}.webp`;
+    try { await next.decode(); } catch { return; }
+    spare.push(+img.src.match(/(\d+)\.webp/)[1]);
+    await img.animate({ transform: ["perspective(700px) rotateY(0)", "perspective(700px) rotateY(90deg)"] }, { duration: 260, easing: "cubic-bezier(.4,0,1,.6)" }).finished;
+    img.src = next.src;
+    img.animate({ transform: ["perspective(700px) rotateY(-90deg)", "perspective(700px) rotateY(0)"] }, { duration: 420, easing: "cubic-bezier(.32,.72,0,1)" });
+  }, 1700);
 
   /* ── DAWs ── */
   $("#daws").innerHTML = [["fl.png", "FL Studio"], ["ableton.svg", "Ableton Live"], ["logic.png", "Logic Pro"], ["protools.svg", "Pro Tools"], ["cubase.svg", "Cubase"], ["s1.png", "Studio One"], ["bitwig.svg", "Bitwig Studio"], ["reaper.svg", "REAPER"], ["reason.svg", "Reason"], ["garageband.png", "GarageBand"], ["cakewalk.svg", "Cakewalk"], ["waveform.png", "Waveform"]]

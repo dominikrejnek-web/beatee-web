@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?7">
+<link rel="stylesheet" href="site.css?8">
 <script>
   // the opening plays when somebody comes to the top of the page; if the scripts do not come in time, the page shows by itself
   if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -67,11 +67,11 @@
         <button role="tab" id="t4" aria-controls="screen" aria-selected="false" tabindex="-1">People</button>
       </div>
       <div class="screen glass"><div class="stack" id="screen" role="tabpanel" aria-labelledby="t0">
-        <img class="on" src="img/library.webp" width="2000" height="1250" alt="The BEATEE library: a grid of beats with covers, tempo, key, status and stars">
-        <img src="img/player.webp?2" width="2000" height="1250" alt="The fullscreen player with a large cover, the waveform and the queue" loading="lazy">
-        <img src="img/call.webp?2" width="2000" height="1250" alt="A call of five producers, one of them sharing a project on the screen" loading="lazy">
-        <img src="img/messages.webp" width="2000" height="1250" alt="A chat between two producers with a shared note and a drum kit" loading="lazy">
-        <img src="img/community.webp" width="2000" height="1250" alt="The community page with producers to follow and message" loading="lazy">
+        <video class="on" src="film/library.mp4" poster="film/library.webp" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="The library: a beat starts playing, gets five stars, and a search finds another one"></video>
+        <video src="film/player.mp4" data-poster="film/player.webp" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="The fullscreen player opens, the cover turns over to the next beat and the layout changes"></video>
+        <video src="film/calls.mp4" data-poster="film/calls.webp" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="A call of five producers grows over the window and one of them shares a project on the screen"></video>
+        <video src="film/messages.mp4" data-poster="film/messages.webp" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="A message is written and sent in a chat and another one gets a reaction"></video>
+        <video src="film/people.mp4" data-poster="film/people.webp" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="Following a producer, pinning another one to the sidebar and opening a profile"></video>
       </div></div>
     </div>
   </section>
@@ -81,11 +81,11 @@
     <div class="duo">
       <div class="cell glass wide rise">
         <div><h3>Share beats through the cloud</h3><p>You don’t need any storage of your own, BEATEE has it ready for you. Pick a beat, send it to a friend or a group, and they can play it right in the chat.</p></div>
-        <img class="whole" src="img/cloud.webp" width="1440" height="960" alt="Choosing a beat from the library to send into a chat" loading="lazy">
+        <div class="film whole"><video src="film/cloud.mp4" data-poster="film/cloud.webp" width="1200" height="800" muted loop playsinline disablepictureinpicture preload="none" aria-label="A beat is picked from the library, sent into a chat and played there"></video></div>
       </div>
       <div class="cell glass rise">
         <div><h3>It reads your projects for you</h3><p>Pick your folders once. Tempo, key and hours of work show up on their own, and your files stay untouched.</p></div>
-        <img class="edge" src="img/library-crop.webp" width="1200" height="760" alt="Beats with their tempo, key and time spent" loading="lazy">
+        <div class="film edge"><video src="film/reads.mp4" data-poster="film/reads.webp" width="960" height="772" muted loop playsinline disablepictureinpicture preload="none" aria-label="Beats filtered by their key and tempo"></video></div>
       </div>
       <div class="cell glass rise">
         <div><h3>A cover for every beat</h3><p>Use your own pictures or a ready image pack, for one beat or the whole library.</p></div>
@@ -119,11 +119,11 @@
     <div class="duo even">
       <div class="cell glass rise">
         <div><h3>An app that fits your setup</h3><p>Choose from five themes, set the background, blur and shapes, rearrange the sidebar and give the player its own colors and animations.</p></div>
-        <img class="edge" src="img/looks.webp" width="1200" height="783" alt="Appearance settings with themes and backgrounds" loading="lazy">
+        <div class="film edge"><video src="film/looks.mp4" data-poster="film/looks.webp" width="1080" height="704" muted loop playsinline disablepictureinpicture preload="none" aria-label="Switching between the five themes and the accent colors"></video></div>
       </div>
       <div class="cell glass rise">
         <div><h3>A profile that shows who you are</h3><p>Add a photo and banner, a glowing name, an avatar frame and badges. Put your best beats and drum kits right under it.</p></div>
-        <img class="edge right" src="img/profile.webp" width="1200" height="783" alt="A producer profile with a banner, beats and badges" loading="lazy">
+        <div class="film edge right"><video src="film/profile.mp4" data-poster="film/profile.webp" width="1080" height="704" muted loop playsinline disablepictureinpicture preload="none" aria-label="A producer profile with a moving avatar frame, a new follow and two hearts"></video></div>
       </div>
     </div>
   </section>
@@ -167,8 +167,8 @@
   </section>
 </main>
 
-<footer><svg width="80" height="12" style="color:#fff"><use href="#word"/></svg><div class="social" data-social></div><span>© 2026 BEATEE</span><span>Pictures show sample beats and people. DAW names and logos belong to their owners.</span></footer>
+<footer><svg width="80" height="12" style="color:#fff"><use href="#word"/></svg><div class="social" data-social></div><span>© 2026 BEATEE</span><span>Videos show sample beats and people. DAW names and logos belong to their owners.</span></footer>
 
-<script src="site.js?7"></script>
+<script src="site.js?8"></script>
 </body>
 </html>
