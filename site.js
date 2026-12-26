@@ -33,14 +33,85 @@
   // "Here’s what to press" opens the answer it leads to
   $('[href="#first-open"]').addEventListener("click", () => ($("#first-open").open = true));
 
+  /* ── everything that moves shares one clock ── */
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  // Weights of n layers that flow to the chosen one. They always add up to one and keep their speed, so a new click in the middle never jumps or blinks
+  const flow = (n, pace) => {
+    const w = Array.from({ length: n }, (_, i) => +!i), v = w.map(() => 0);
+    let to = 0;
+    return {
+      w,
+      aim: (i) => (to = i),
+      step(dt) {
+        const e = Math.exp(-pace * dt);
+        let moving = false;
+        for (let i = 0; i < n; i++) {
+          const goal = +(i === to), d = w[i] - goal, k = (v[i] + pace * d) * dt;
+          w[i] = goal + (d + k) * e; v[i] = (v[i] - pace * k) * e;
+          if (calm.matches || (Math.abs(w[i] - goal) < 0.002 && Math.abs(v[i]) < 0.02)) { w[i] = goal; v[i] = 0; } else moving = true;
+        }
+        return moving;
+      },
+    };
+  };
+  const clock = [];
+
+  // Pictures on top of each other in one canvas: ready in the size of the screen, a click only mixes them
+  const mixer = (box, pace) => {
+    const pics = all("img", box), c = document.createElement("canvas"), g = c.getContext("2d", { alpha: false }), f = flow(pics.length, pace);
+    let maps = [], want = 0, run = 0, moving = false, near = false;
+    c.setAttribute("aria-hidden", "true");
+    const paint = () => {
+      g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height);
+      g.globalCompositeOperation = "lighter";
+      f.w.forEach((w, i) => { if (maps[i] && w > 0.001) { g.globalAlpha = Math.min(1, w); g.drawImage(maps[i], 0, 0, c.width, c.height); } });
+    };
+    const load = async () => {
+      const mine = ++run, dpr = devicePixelRatio || 1, W = Math.min(+pics[0].getAttribute("width"), Math.round(box.clientWidth * dpr)), H = Math.round(W * box.clientHeight / box.clientWidth), next = [];
+      if (!W || !H) return;
+      for (const i of [want, ...pics.keys()].filter((x, k, l) => l.indexOf(x) === k)) {
+        const p = pics[i];
+        p.loading = "eager";
+        try {
+          await p.decode();
+          next[i] = await createImageBitmap(p, { resizeWidth: W, resizeHeight: H, resizeQuality: "high" }).catch(() => createImageBitmap(p));
+        } catch { continue; }
+        if (mine !== run) return;
+        if (i === want || c.isConnected) {
+          if (maps !== next) { if (!next[want]) continue; maps = next; c.width = W; c.height = H; }
+          g.globalCompositeOperation = "source-over"; g.globalAlpha = 0.01; g.drawImage(next[i], 0, 0, W, H); // hands it to the graphics card ahead of time
+          if (!c.isConnected) { f.aim(want); f.step(9); box.append(c); }
+          if (i === want) { f.aim(want); moving = true; }
+          paint();
+        }
+      }
+    };
+    clock.push((dt) => { if (!moving) return false; moving = f.step(dt); paint(); return moving; });
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); near = true; load(); } }, { rootMargin: "900px" }).observe(box);
+    let timer = 0, size = box.clientWidth;
+    new ResizeObserver(() => { if (box.clientWidth === size) return; size = box.clientWidth; clearTimeout(timer); timer = setTimeout(() => near && load(), 160); }).observe(box);
+    return (n) => {
+      want = n;
+      pics.forEach((p, i) => p.classList.toggle("on", i === n));
+      if (maps[n]) { f.aim(n); moving = true; } // on a slow connection the old picture stays until the new one is here
+    };
+  };
+  // what you press and what it changes are on the screen together
+  const reveal = (el) => {
+    const r = el.getBoundingClientRect(), top = 84, room = innerHeight - top;
+    if (r.top >= top - 4 && r.bottom <= innerHeight + 2) return;
+    scrollBy({ top: r.top - top - Math.max(0, (room - r.height) / 2), behavior: calm.matches ? "auto" : "smooth" });
+  };
+
   /* ── tabs over the picture of the app ── */
-  const tabs = all("[role=tab]"), shots = all("#screen img");
+  const tabs = all("[role=tab]"), shot = mixer($("#screen"), 13);
   const show = (n, focus) => {
     $(".tabs").style.setProperty("--i", n);
     tabs.forEach((t, i) => { t.setAttribute("aria-selected", i === n); t.tabIndex = i === n ? 0 : -1; });
-    shots.forEach((s, i) => { if (i === n) s.loading = "eager"; s.classList.toggle("on", i === n); });
+    shot(n);
     $("#screen").setAttribute("aria-labelledby", tabs[n].id);
-    if (focus) tabs[n].focus();
+    if (focus) tabs[n].focus({ preventScroll: true });
+    reveal($(".app"));
   };
   tabs.forEach((t, i) => {
     t.onclick = () => show(i);
@@ -57,23 +128,19 @@
     return url ? `<a href="${url}" target="_blank" rel="noopener" aria-label="BEATEE on ${name}">${icon}</a>` : `<span role="img" aria-label="${name}, coming soon" title="${name}: coming soon">${icon}</span>`;
   }).join("")));
 
-  /* ── colours: pictures and backgrounds of all five wait on top of each other, a click only fades between them.
-     Nothing is painted again, so it stays smooth and the next click can come at any moment ── */
-  const root = document.documentElement, dots = all(".dots button"), pics = all("#paint img"), burst = $("#burst"), calm = matchMedia("(prefers-reduced-motion: reduce)");
-  let boost = 0, turn = 0;
+  /* ── colours: the picture, the background and the buttons change on the same clock ── */
+  const dots = all(".dots button"), paintTo = mixer($("#paint"), 7.5), mix = flow(dots.length, 5.5), tinted = all(".logo svg:first-child, .drop, .get.mine, .about > svg, .social a");
+  let turn = 0, mixing = false, wave = null;
   dots.forEach((b, n) => (b.onclick = () => {
+    const r = b.getBoundingClientRect();
+    reveal($(".paint"));
     if (turn === n) return;
-    turn = n; boost = 1;
+    turn = n;
     dots.forEach((d) => d.setAttribute("aria-pressed", d === b));
     b.parentElement.style.setProperty("--i", n);
-    root.style.setProperty("--a", b.style.getPropertyValue("--c"));
-    all("#back > i").forEach((i) => [...i.children].forEach((l, k) => l.classList.toggle("on", k === n)));
-    const show = () => turn === n && pics.forEach((p, k) => p.classList.toggle("on", k === n));
-    pics[n].complete ? show() : pics[n].addEventListener("load", show, { once: true }); // on a slow connection the old picture stays until the new one is here
-    if (calm.matches) return;
-    const r = b.getBoundingClientRect(), at = `translate(${r.left + r.width / 2}px, ${r.top + r.height / 2}px)`;
-    burst.getAnimations().forEach((a) => a.cancel());
-    burst.animate([{ transform: `${at} scale(.1)`, opacity: 1 }, { transform: `${at} scale(3.4)`, opacity: 0 }], { duration: 900, easing: "cubic-bezier(.2, .6, .3, 1)" });
+    tinted.forEach((e) => e.style.setProperty("--a", b.style.getPropertyValue("--c")));
+    paintTo(n); mix.aim(n); mixing = true;
+    if (!calm.matches) wave = { x: r.left + r.width / 2, y: r.top + r.height / 2, t: 0 };
   }));
 
   /* ── DAWs ── */
@@ -119,20 +186,63 @@
     el.addEventListener("pointerleave", () => el.style.setProperty("--lit", 0));
   });
 
-  /* ── the colours behind drift slowly and lean towards the pointer, like in the app ── */
-  const blobs = all("#back > i");
-  let tx = 0, ty = 0, x = 0, y = 0, last = 0, t = 0;
-  addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
-  const tick = (now) => {
-    if (!calm.matches) requestAnimationFrame(tick);
-    const dt = Math.min(64, now - last) / 1000;
-    last = now; boost *= Math.exp(-dt * 1.1); t += dt * (1 + boost * 9); // a new colour stirs them up for a moment
-    const k = 1 - Math.exp(-dt * 1.6);
-    x += (tx - x) * k; y += (ty - y) * k;
-    blobs.forEach((b, i) => {
-      const depth = [9, -8, 10][i];
-      b.style.transform = `translate3d(${(Math.sin(t * 0.16 + i * 2.1) * 7 + x * depth).toFixed(2)}vw, ${(Math.cos(t * 0.13 + i * 1.7) * 7 + y * depth).toFixed(2)}vh, 0)`;
-    });
+  /* ── the colours behind drift slowly and lean towards the pointer, like in the app.
+     They are so soft that a picture of about 160 points is enough; the graphics card stretches it over the window ── */
+  const back = $("#back"), sky = back.getContext("2d", { alpha: false }), CELL = 12;
+  // colours are mixed the way the eye sees them (OKLab), so nothing turns grey or dark on the way
+  const toLab = ([r, g, b]) => {
+    [r, g, b] = [r, g, b].map((x) => ((x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
   };
+  const toRgb = ([L, a, b]) => {
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s]
+      .map((x) => Math.round(255 * Math.min(1, Math.max(0, x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055))));
+  };
+  const palettes = dots.map((d) => {
+    const lab = toLab(d.style.getPropertyValue("--c").trim().split(/\s+/).map(Number)), hue = Math.atan2(lab[2], lab[1]);
+    const at = (L, C, turned) => [L, C * Math.cos(hue + turned), C * Math.sin(hue + turned)];
+    return [lab, at(0.54, 0.135, -Math.PI / 4), at(0.49, 0.175, Math.PI / 4)];
+  });
+  const STRONG = [[0.72, 0.28, 0.45], [0.62, 0.22, 0.48], [0.5, 0.18, 0.5]], DEPTH = [9, -8, 10];
+  let w = 0, h = 0, tx = 0, ty = 0, x = 0, y = 0, last = 0, drawn = 0, t = 0;
+  const glow = (cx, cy, r, stops) => {
+    const g = sky.createRadialGradient(cx, cy, 0, cx, cy, r);
+    stops.forEach(([at, c, a]) => g.addColorStop(at, `rgb(${c[0]} ${c[1]} ${c[2]} / ${a})`));
+    sky.fillStyle = g; sky.fillRect(0, 0, back.width, back.height);
+  };
+  const draw = () => {
+    const sx = back.width / w, big = Math.max(w, h) * sx / 100, vw = back.width / 100, vh = back.height / 100;
+    const mid = [[11 * big, 5 * big], [back.width - 7 * big, 47 * big], [37 * big, back.height + 11 * big]];
+    sky.fillStyle = "#06070c"; sky.fillRect(0, 0, back.width, back.height);
+    const tone = [0, 1, 2].map((i) => toRgb([0, 1, 2].map((k) => palettes.reduce((sum, p, n) => sum + p[i][k] * mix.w[n], 0))));
+    tone.forEach((c, i) => {
+      const [a, b, at] = STRONG[i];
+      glow(mid[i][0] + (Math.sin(t * 0.16 + i * 2.1) * 7 + x * DEPTH[i]) * vw, mid[i][1] + (Math.cos(t * 0.13 + i * 1.7) * 7 + y * DEPTH[i]) * vh, 45 * big, [[0, c, a], [at, c, b], [1, c, 0]]);
+    });
+    if (wave) { // a soft light runs out of the pressed colour
+      const p = 1 - (1 - wave.t) ** 3, a = 0.34 * Math.sin(Math.PI * Math.min(1, wave.t * 1.15 + 0.0)) * (1 - wave.t);
+      glow(wave.x * sx, wave.y * sx, (6 + 95 * p) * big, [[0, tone[0], 0], [0.45, tone[0], a * 0.35], [0.75, tone[0], a], [1, tone[0], 0]]);
+    }
+  };
+  const fit = () => { w = back.clientWidth; h = back.clientHeight; back.width = Math.ceil(w / CELL); back.height = Math.ceil(h / CELL); draw(); };
+  new ResizeObserver(fit).observe(back);
+  if (matchMedia("(pointer: fine)").matches) addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+  const tick = (now) => {
+    requestAnimationFrame(tick);
+    const dt = Math.min(50, now - last) / 1000;
+    last = now;
+    clock.forEach((step) => step(dt));
+    if (wave && (wave.t += dt / 1.1) >= 1) wave = null;
+    if (calm.matches) { if (mixing) { mixing = mix.step(dt); draw(); } return; }
+    t += dt;
+    const k = 1 - Math.exp(-dt * 1.6), busy = mixing || wave || Math.abs(tx - x) + Math.abs(ty - y) > 0.004;
+    x += (tx - x) * k; y += (ty - y) * k;
+    if (mixing) mixing = mix.step(dt);
+    if (!busy && now - drawn < 30) return; // the slow drift alone needs only half of the frames
+    drawn = now; draw();
+  };
+  if (w === 0) fit();
   requestAnimationFrame(tick);
 }
