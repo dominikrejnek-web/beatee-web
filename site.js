@@ -106,29 +106,17 @@
   };
 
   /* ── tabs over the picture of the app ── */
-  /* films of the app: only what is on the screen plays; the button or a press on the film stops it */
+  /* films of the app: only what is on the screen plays; nothing on them can be pressed */
   const stops = new Map(), seen = new Map();
   const run = (box) => {
     const on = $("video.on", box) ?? $("video", box), go = seen.get(box) && !stops.get(box) && !document.hidden;
     all("video", box).forEach((v) => {
-      if (v === on && go) v.play().catch((e) => e.name === "NotAllowedError" && (stops.set(box, true), run(box))); // a phone that saves power waits for a press
+      if (v === on && go) v.play().catch((e) => e.name === "NotAllowedError" && addEventListener("click", () => films.forEach(run), { once: true })); // a phone that saves power waits for the first tap anywhere
       else v.pause();
     });
-    $(".hold", box).toggleAttribute("data-off", !!stops.get(box));
-    $(".hold", box).setAttribute("aria-label", stops.get(box) ? "Play the video" : "Pause the video");
   };
   const films = [$("#screen"), ...all(".film")];
-  films.forEach((box) => {
-    const b = document.createElement("button");
-    b.className = "hold";
-    b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4.4v16H6zM13.6 4H18v16h-4.4z"/><path fill="currentColor" d="M7 3.5 20 12 7 20.5z"/></svg>';
-    box.append(b);
-    stops.set(box, calm.matches);
-    const flip = () => { stops.set(box, !stops.get(box)); run(box); };
-    b.onclick = flip;
-    all("video", box).forEach((v) => (v.onclick = flip));
-    run(box);
-  });
+  films.forEach((box) => stops.set(box, calm.matches));
   opening.then(() => {
     const near = new IntersectionObserver((list, o) => list.forEach((e) => {
       if (!e.isIntersecting) return;
