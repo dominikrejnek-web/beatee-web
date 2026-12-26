@@ -15,7 +15,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?4">
+<link rel="stylesheet" href="site.css?5">
+<script>
+  // the opening plays when somebody comes to the top of the page; if the scripts do not come in time, the page shows by itself
+  if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("intro");
+    setTimeout(() => document.querySelector("#intro") || document.documentElement.classList.remove("intro"), 3000);
+  }
+</script>
 </head>
 <body>
 <canvas id="back" aria-hidden="true"></canvas>
@@ -43,7 +50,7 @@
     <h1>Every beat you’ve made, in one place</h1>
     <p>BEATEE finds the projects on your computer, from any DAW, and turns them into a library you can play, sort and share. It’s free.</p>
     <div class="gets">
-      <a class="get glass bend" data-os="win" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.10_x64-setup.exe?download=BEATEE_0.9.10_x64-setup.exe"><svg width="26" height="26"><use href="#win"/></svg><span><b>Windows</b><small data-info>0.9.10, 9.6 MB</small></span></a>
+      <a class="get glass bend" data-os="win" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.11_x64-setup.exe?download=BEATEE_0.9.11_x64-setup.exe"><svg width="26" height="26"><use href="#win"/></svg><span><b>Windows</b><small data-info>0.9.11, 19.3 MB</small></span></a>
       <a class="get glass bend" data-os="mac" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.3_universal.dmg?download=BEATEE_0.9.3_universal.dmg"><svg width="26" height="28"><use href="#mac"/></svg><span><b>Mac</b><small data-info>0.9.3, 16.8 MB</small></span></a>
     </div>
     <div class="hint" id="hint">Windows 10 and 11, or macOS 13.4 and newer.</div>
@@ -139,7 +146,7 @@
     <h2 class="rise">Get BEATEE</h2>
     <p>Free. You only need an account for messages, sharing and the cloud.</p>
     <div class="gets">
-      <a class="get glass bend" data-os="win" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.10_x64-setup.exe?download=BEATEE_0.9.10_x64-setup.exe"><svg width="26" height="26"><use href="#win"/></svg><span><b>Windows</b><small data-info>0.9.10, 9.6 MB</small></span></a>
+      <a class="get glass bend" data-os="win" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.11_x64-setup.exe?download=BEATEE_0.9.11_x64-setup.exe"><svg width="26" height="26"><use href="#win"/></svg><span><b>Windows</b><small data-info>0.9.11, 19.3 MB</small></span></a>
       <a class="get glass bend" data-os="mac" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.3_universal.dmg?download=BEATEE_0.9.3_universal.dmg"><svg width="26" height="28"><use href="#mac"/></svg><span><b>Mac</b><small data-info>0.9.3, 16.8 MB</small></span></a>
     </div>
     <div class="hint">Your computer may ask before it opens a new app. <a href="#first-open">Here’s what to press.</a></div>
@@ -160,6 +167,7 @@
 
 <footer><svg width="80" height="12" style="color:#fff"><use href="#word"/></svg><div class="social" data-social></div><span>© 2026 BEATEE</span><span>Pictures show sample beats and people. DAW names and logos belong to their owners.</span></footer>
 
-<script src="site.js?4"></script>
+<script src="intro.js?1"></script>
+<script src="site.js?5"></script>
 </body>
 </html>

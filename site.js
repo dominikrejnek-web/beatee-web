@@ -55,6 +55,8 @@
     };
   };
   const clock = [];
+  let opened;
+  const opening = new Promise((r) => (opened = r)); // pictures are prepared after the opening, so nothing disturbs it
 
   // Pictures on top of each other in one canvas: ready in the size of the screen, a click only mixes them
   const mixer = (box, pace) => {
@@ -87,7 +89,7 @@
       }
     };
     clock.push((dt) => { if (!moving) return false; moving = f.step(dt); paint(); return moving; });
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); near = true; load(); } }, { rootMargin: "900px" }).observe(box);
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); opening.then(() => { near = true; load(); }); } }, { rootMargin: "900px" }).observe(box);
     let timer = 0, size = box.clientWidth;
     new ResizeObserver(() => { if (box.clientWidth === size) return; size = box.clientWidth; clearTimeout(timer); timer = setTimeout(() => near && load(), 160); }).observe(box);
     return (n) => {
@@ -245,4 +247,5 @@
   };
   if (w === 0) fit();
   requestAnimationFrame(tick);
+  if (window.beateeIntro) window.beateeIntro(opened); else opened();
 }
