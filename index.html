@@ -15,11 +15,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?2">
+<link rel="stylesheet" href="site.css?3">
 </head>
 <body>
-<div id="spill" aria-hidden="true"></div>
-<div id="back" aria-hidden="true"><i></i><i></i><i></i><div id="shapes"></div></div>
+<div id="back" aria-hidden="true"><i><b style="--a:139 92 246" class=on></b><b style="--a:47 128 237"></b><b style="--a:48 194 124"></b><b style="--a:240 122 48"></b><b style="--a:240 80 150"></b></i><i><b style="--a:139 92 246" class=on></b><b style="--a:47 128 237"></b><b style="--a:48 194 124"></b><b style="--a:240 122 48"></b><b style="--a:240 80 150"></b></i><i><b style="--a:139 92 246" class=on></b><b style="--a:47 128 237"></b><b style="--a:48 194 124"></b><b style="--a:240 122 48"></b><b style="--a:240 80 150"></b></i><u id="burst"></u></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="goo" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -9"/></filter>
@@ -61,7 +60,7 @@
       <div class="screen glass"><div class="stack" id="screen" role="tabpanel" aria-labelledby="t0">
         <img class="on" src="img/library.webp" width="2000" height="1250" alt="The BEATEE library: a grid of beats with covers, tempo, key, status and stars">
         <img src="img/player.webp?2" width="2000" height="1250" alt="The fullscreen player with a large cover, the waveform and the queue" loading="lazy">
-        <img src="img/call.webp" width="2000" height="1250" alt="A call between two producers over the chat, one of them sharing a project" loading="lazy">
+        <img src="img/call.webp?2" width="2000" height="1250" alt="A call of five producers, one of them sharing a project on the screen" loading="lazy">
         <img src="img/messages.webp" width="2000" height="1250" alt="A chat between two producers with a shared note and a drum kit" loading="lazy">
         <img src="img/community.webp" width="2000" height="1250" alt="The community page with producers to follow and message" loading="lazy">
       </div></div>
@@ -73,7 +72,7 @@
     <div class="duo">
       <div class="cell glass wide rise">
         <div><h3>Make beats together</h3><p>Call your people, share your screen and work on the same project, without leaving BEATEE.</p></div>
-        <img class="edge" src="img/call-big.webp" width="1600" height="1000" alt="A call with a shared screen showing a project" loading="lazy">
+        <img class="whole" src="img/call-big.webp?2" width="1600" height="1003" alt="A call with a shared screen showing a project" loading="lazy">
       </div>
       <div class="cell glass rise">
         <div><h3>It reads your projects for you</h3><p>Pick your folders once. Tempo, key and hours of work show up on their own, and your files stay untouched.</p></div>
@@ -87,19 +86,27 @@
   </section>
 
   <section id="look">
-    <div class="mid">
-      <h2 class="rise">Make it look like you</h2>
-      <p class="rise">Pick a color and watch the whole app follow.</p>
-      <div class="dots glass bend" role="group" aria-label="Accent color" style="--i:0">
-        <span class="ring" aria-hidden="true"></span>
-        <button aria-label="Violet" aria-pressed="true" style="--c:139 92 246" data-pic="library"></button>
-        <button aria-label="Blue" aria-pressed="false" style="--c:47 128 237" data-pic="library-blue"></button>
-        <button aria-label="Green" aria-pressed="false" style="--c:48 194 124" data-pic="library-green"></button>
-        <button aria-label="Orange" aria-pressed="false" style="--c:240 122 48" data-pic="library-orange"></button>
-        <button aria-label="Pink" aria-pressed="false" style="--c:240 80 150" data-pic="library-pink"></button>
+    <div class="paint">
+      <div>
+        <h2>Make it look like you</h2>
+        <p>Pick a color and watch the whole app follow.</p>
+        <div class="dots glass" role="group" aria-label="Accent color" style="--i:0">
+          <span class="ring" aria-hidden="true"></span>
+          <button aria-label="Violet" aria-pressed="true" style="--c:139 92 246"></button>
+          <button aria-label="Blue" aria-pressed="false" style="--c:47 128 237"></button>
+          <button aria-label="Green" aria-pressed="false" style="--c:48 194 124"></button>
+          <button aria-label="Orange" aria-pressed="false" style="--c:240 122 48"></button>
+          <button aria-label="Pink" aria-pressed="false" style="--c:240 80 150"></button>
+        </div>
       </div>
+      <div class="screen glass"><div class="stack" id="paint">
+        <img class=on src="img/look-violet.webp" width="1440" height="900" alt="BEATEE in the chosen color" decoding="async">
+        <img src="img/look-blue.webp" width="1440" height="900" alt="" decoding="async">
+        <img src="img/look-green.webp" width="1440" height="900" alt="" decoding="async">
+        <img src="img/look-orange.webp" width="1440" height="900" alt="" decoding="async">
+        <img src="img/look-pink.webp" width="1440" height="900" alt="" decoding="async">
+      </div></div>
     </div>
-    <div class="screen glass"><div class="stack" id="paint"><img class="on" src="img/library.webp" width="2000" height="1250" alt="BEATEE in the chosen color" loading="lazy"></div></div>
     <div class="duo even">
       <div class="cell glass rise">
         <div><h3>An app that fits your setup</h3><p>Choose from five themes, set the background, blur and shapes, rearrange the sidebar and give the player its own colors and animations.</p></div>
@@ -121,7 +128,9 @@
     <div class="about glass mid rise">
       <svg width="54" height="60" style="color:var(--accent)" aria-hidden="true"><use href="#mark"/></svg>
       <h2>Made by producers, for producers</h2>
-      <p>We’re a community of young producers and artists. We were tired of lost projects and beats scattered over ten apps, so we decided to make something better: one place that makes the work easier for every producer.</p>
+      <p>We’re a community of young producers and artists from the Czech Republic. We were tired of lost projects and beats scattered over ten apps, so we decided to make something better: one place that makes the work easier for every producer.</p>
+      <p class="sign"><b>doumi</b><b>Zdexyy</b><b>ervv</b></p>
+      <p class="who">Developed by @doumi · Team: @Zdexyy, @ervv</p>
       <div class="social" data-social></div>
     </div>
   </section>
@@ -150,6 +159,6 @@
 
 <footer><svg width="80" height="12" style="color:#fff"><use href="#word"/></svg><div class="social" data-social></div><span>© 2026 BEATEE</span><span>Pictures show sample beats and people. DAW names and logos belong to their owners.</span></footer>
 
-<script src="site.js?2"></script>
+<script src="site.js?3"></script>
 </body>
 </html>

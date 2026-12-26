@@ -57,39 +57,23 @@
     return url ? `<a href="${url}" target="_blank" rel="noopener" aria-label="BEATEE on ${name}">${icon}</a>` : `<span role="img" aria-label="${name}, coming soon" title="${name}: coming soon">${icon}</span>`;
   }).join("")));
 
-  /* ── colours: the new one spills over the page from the button, the page and the picture change together ── */
-  const paint = $("#paint"), shine = $("#spill"), root = document.documentElement, dots = all(".dots button"), calm = matchMedia("(prefers-reduced-motion: reduce)");
-  let boost = 0, turn = 0, spill;
-  const picture = (b) => {
-    let img = $(`[src="img/${b.dataset.pic}.webp"]`, paint);
-    if (!img) { img = new Image(2000, 1250); img.alt = "BEATEE in the chosen color"; img.src = `img/${b.dataset.pic}.webp`; paint.append(img); }
-    return img;
-  };
-  // ready before the first click
-  const near = new IntersectionObserver((e) => { if (e[0].isIntersecting) { near.disconnect(); dots.forEach(picture); } }, { rootMargin: "600px" });
-  near.observe(paint);
-  dots.forEach((b, n) => (b.onclick = async () => {
-    if (b.getAttribute("aria-pressed") === "true") return;
-    const me = ++turn, img = picture(b);
+  /* ── colours: pictures and backgrounds of all five wait on top of each other, a click only fades between them.
+     Nothing is painted again, so it stays smooth and the next click can come at any moment ── */
+  const root = document.documentElement, dots = all(".dots button"), pics = all("#paint img"), burst = $("#burst"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let boost = 0, turn = 0;
+  dots.forEach((b, n) => (b.onclick = () => {
+    if (turn === n) return;
+    turn = n; boost = 1;
     dots.forEach((d) => d.setAttribute("aria-pressed", d === b));
     b.parentElement.style.setProperty("--i", n);
-    await img.decode().catch(() => {});
-    if (me !== turn) return; // another colour was pressed meanwhile
-    const put = () => {
-      root.style.setProperty("--a", b.style.getPropertyValue("--c"));
-      all("img", paint).forEach((i) => { i.style.transition = "none"; i.classList.toggle("on", i === img); });
-    };
-    boost = 1;
-    if (!document.startViewTransition || calm.matches) return put();
-    const r = b.getBoundingClientRect();
-    root.style.setProperty("--wx", `${r.left + r.width / 2}px`);
-    root.style.setProperty("--wy", `${r.top + r.height / 2}px`);
-    // far enough to pass the corner that is the furthest away, with the soft edge
-    root.style.setProperty("--far", `${Math.hypot(Math.max(r.left, innerWidth - r.left), Math.max(r.top, innerHeight - r.top)) + Math.max(innerWidth, innerHeight) * 0.3}px`);
-    spill?.skipTransition();
-    spill = document.startViewTransition(() => { put(); shine.classList.remove("go"); void shine.offsetWidth; shine.classList.add("go"); });
-    spill.ready.catch(() => {});
-    spill.finished.catch(() => {}).then(() => me === turn && shine.classList.remove("go"));
+    root.style.setProperty("--a", b.style.getPropertyValue("--c"));
+    all("#back > i").forEach((i) => [...i.children].forEach((l, k) => l.classList.toggle("on", k === n)));
+    const show = () => turn === n && pics.forEach((p, k) => p.classList.toggle("on", k === n));
+    pics[n].complete ? show() : pics[n].addEventListener("load", show, { once: true }); // on a slow connection the old picture stays until the new one is here
+    if (calm.matches) return;
+    const r = b.getBoundingClientRect(), at = `translate(${r.left + r.width / 2}px, ${r.top + r.height / 2}px)`;
+    burst.getAnimations().forEach((a) => a.cancel());
+    burst.animate([{ transform: `${at} scale(.1)`, opacity: 1 }, { transform: `${at} scale(3.4)`, opacity: 0 }], { duration: 900, easing: "cubic-bezier(.2, .6, .3, 1)" });
   }));
 
   /* ── DAWs ── */
@@ -111,7 +95,7 @@
     g.putImageData(img, 0, 0);
     return c.toDataURL();
   };
-  if (/Chrom(e|ium)|Edg\//.test(ua)) all(".bend").forEach((el, n) => {
+  if (/Chrom(e|ium)|Edg\//.test(ua)) all("header").forEach((el, n) => {
     const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
     svg.setAttribute("width", 0); svg.setAttribute("height", 0); svg.style.position = "absolute"; svg.setAttribute("aria-hidden", "true");
     document.body.append(svg);
@@ -123,22 +107,20 @@
       const map = mapFor(w, h, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 20, Math.min(26, h * 0.42));
       // red, green and blue bend a little differently, like in real glass
       const ray = (scale, keep, out) => `<feDisplacementMap in="b" in2="m" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/><feColorMatrix values="${keep}" result="${out}"/>`;
-      svg.innerHTML = `<filter id="bend${n}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="${el.matches("header") ? 9 : 3}" result="b"/><feImage href="${map}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>${ray(74, "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0", "r")}${ray(84, "0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0", "g")}${ray(94, "0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0", "u")}<feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="u" mode="screen"/></filter>`;
+      svg.innerHTML = `<filter id="bend${n}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feImage href="${map}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>${ray(74, "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0", "r")}${ray(84, "0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0", "g")}${ray(94, "0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0", "u")}<feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="u" mode="screen"/></filter>`;
       el.style.setProperty("backdrop-filter", `url(#bend${n}) saturate(1.7) brightness(1.1)`);
     };
     build();
     new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(build, 90); }).observe(el);
   });
   // a light follows the pointer over the glass
-  all(".glass").forEach((el) => {
+  all(".bend, .dots, .about, details").forEach((el) => {
     el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(); el.style.setProperty("--gx", `${e.clientX - r.left}px`); el.style.setProperty("--gy", `${e.clientY - r.top}px`); el.style.setProperty("--lit", 1); }, { passive: true });
     el.addEventListener("pointerleave", () => el.style.setProperty("--lit", 0));
   });
 
-  /* ── the colours and shapes behind drift slowly and lean towards the pointer, like in the app ── */
-  const SPOTS = [[7, 16, 150, -14], [83, 11, 190, 18], [70, 54, 120, -22], [5, 78, 170, 30]]; // left %, top %, size, turn
-  $("#shapes").innerHTML = SPOTS.map(([l, t, s]) => `<svg width="${s}" height="${s * 1.12}" style="left:${l}%;top:${t}%"><use href="#mark"/></svg>`).join("");
-  const blobs = all("#back > i"), shapes = all("#shapes svg");
+  /* ── the colours behind drift slowly and lean towards the pointer, like in the app ── */
+  const blobs = all("#back > i");
   let tx = 0, ty = 0, x = 0, y = 0, last = 0, t = 0;
   addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
   const tick = (now) => {
@@ -150,10 +132,6 @@
     blobs.forEach((b, i) => {
       const depth = [9, -8, 10][i];
       b.style.transform = `translate3d(${(Math.sin(t * 0.16 + i * 2.1) * 7 + x * depth).toFixed(2)}vw, ${(Math.cos(t * 0.13 + i * 1.7) * 7 + y * depth).toFixed(2)}vh, 0)`;
-    });
-    shapes.forEach((s, i) => {
-      const near = 1 + (i % 3) * 0.7;
-      s.style.transform = `translate3d(${(Math.sin(t * 0.13 + i * 1.9) * 1.6 + x * near * 2).toFixed(2)}vw, ${(Math.cos(t * 0.1 + i * 2.3) * 2.4 + y * near * 2 - (scrollY / innerHeight) * near * 3).toFixed(2)}vh, 0) rotate(${(SPOTS[i][3] + Math.sin(t * 0.09 + i) * 16).toFixed(1)}deg)`;
     });
   };
   requestAnimationFrame(tick);
