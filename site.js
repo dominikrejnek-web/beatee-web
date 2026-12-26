@@ -208,7 +208,7 @@
     return [lab, at(0.54, 0.135, -Math.PI / 4), at(0.49, 0.175, Math.PI / 4)];
   });
   const STRONG = [[0.72, 0.28, 0.45], [0.62, 0.22, 0.48], [0.5, 0.18, 0.5]], DEPTH = [9, -8, 10];
-  let w = 0, h = 0, tx = 0, ty = 0, x = 0, y = 0, last = 0, drawn = 0, t = 0;
+  let w = 0, h = 0, tx = 0, ty = 0, x = 0, y = 0, last = 0, drawn = 0, t = 0, dawn = 1, up = 0.12, opening_ = null;
   const glow = (cx, cy, r, stops) => {
     const g = sky.createRadialGradient(cx, cy, 0, cx, cy, r);
     stops.forEach(([at, c, a]) => g.addColorStop(at, `rgb(${c[0]} ${c[1]} ${c[2]} / ${a})`));
@@ -220,8 +220,8 @@
     sky.fillStyle = "#06070c"; sky.fillRect(0, 0, back.width, back.height);
     const tone = [0, 1, 2].map((i) => toRgb([0, 1, 2].map((k) => palettes.reduce((sum, p, n) => sum + p[i][k] * mix.w[n], 0))));
     tone.forEach((c, i) => {
-      const [a, b, at] = STRONG[i];
-      glow(mid[i][0] + (Math.sin(t * 0.16 + i * 2.1) * 7 + x * DEPTH[i]) * vw, mid[i][1] + (Math.cos(t * 0.13 + i * 1.7) * 7 + y * DEPTH[i]) * vh, 45 * big, [[0, c, a], [at, c, b], [1, c, 0]]);
+      const [a, b, at] = STRONG[i], on = dawn * dawn * (3 - 2 * dawn);
+      glow(mid[i][0] + (Math.sin(t * 0.16 + i * 2.1) * 7 + x * DEPTH[i]) * vw, mid[i][1] + (Math.cos(t * 0.13 + i * 1.7) * 7 + y * DEPTH[i]) * vh, 45 * big, [[0, c, a * on], [at, c, b * on], [1, c, 0]]);
     });
     if (wave) { // a soft light runs out of the pressed colour
       const p = 1 - (1 - wave.t) ** 3, a = 0.34 * Math.sin(Math.PI * Math.min(1, wave.t * 1.15 + 0.0)) * (1 - wave.t);
@@ -236,16 +236,48 @@
     const dt = Math.min(50, now - last) / 1000;
     last = now;
     clock.forEach((step) => step(dt));
+    opening_?.(dt);
     if (wave && (wave.t += dt / 1.1) >= 1) wave = null;
     if (calm.matches) { if (mixing) { mixing = mix.step(dt); draw(); } return; }
     t += dt;
-    const k = 1 - Math.exp(-dt * 1.6), busy = mixing || wave || Math.abs(tx - x) + Math.abs(ty - y) > 0.004;
+    const k = 1 - Math.exp(-dt * 1.6), busy = opening_ || mixing || wave || Math.abs(tx - x) + Math.abs(ty - y) > 0.004;
     x += (tx - x) * k; y += (ty - y) * k;
     if (mixing) mixing = mix.step(dt);
     if (!busy && now - drawn < 30) return; // the slow drift alone needs only half of the frames
     drawn = now; draw();
   };
+  /* ── the opening: the same change of colours as with the buttons, all five after each other, with the logo in the middle ── */
+  const page = document.documentElement, opener = $("#opener");
+  if (page.classList.contains("intro") && !calm.matches) {
+    window.beateeOpens = true;
+    const quick = ["pointerdown", "wheel", "touchmove", "keydown", "scroll"], START = 0.55, EACH = 0.5, home = $("header .logo svg");
+    let time = 0, shown = 0, gone = false;
+    dawn = 0;
+    const end = () => { page.classList.remove("intro", "enter", "landed"); opened(); };
+    const leave = () => {
+      if (gone) return;
+      gone = true;
+      quick.forEach((k) => removeEventListener(k, leave));
+      mix.aim(turn); mixing = true;
+      page.classList.replace("intro", "enter");
+      const a = opener.getBoundingClientRect(), b = home.getBoundingClientRect(), s = b.height / a.height;
+      const fly = opener.animate([{ transform: "none" }, { transform: `translate(${b.left + b.width / 2 - a.left - (a.width * s) / 2}px, ${b.top - a.top}px) scale(${s})` }], { duration: 1000, easing: "cubic-bezier(.6, 0, .15, 1)", fill: "forwards" });
+      fly.onfinish = () => { page.classList.add("landed"); setTimeout(() => { opening_ = null; end(); }, 900); };
+    };
+    quick.forEach((k) => addEventListener(k, leave, { passive: true }));
+    opening_ = (dt) => {
+      time += dt;
+      dawn = Math.max(dawn, Math.min(1, Math.max(0, (time - 0.25) / 1.1)));
+      if (gone) dawn = Math.min(1, dawn + dt * 1.5);
+      const n = Math.floor((time - START) / EACH);
+      if (!gone && n > shown) { shown = n; if (n < dots.length) { mix.aim(n); mixing = true; } else leave(); }
+      // the logo takes the colour of the light around it and ends in the colour of the page
+      const lab = [0, 1, 2].map((k) => palettes.reduce((sum, p, i) => sum + p[0][k] * mix.w[i], 0)), k = dawn * dawn, lift = gone ? 0 : 0.12;
+      up += (lift - up) * Math.min(1, dt * 5);
+      opener.style.color = `rgb(${toRgb([1 + (lab[0] + up - 1) * k, lab[1] * k, lab[2] * k]).join(" ")})`;
+    };
+  } else opened();
+
   if (w === 0) fit();
   requestAnimationFrame(tick);
-  if (window.beateeIntro) window.beateeIntro(opened); else opened();
 }
