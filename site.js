@@ -208,7 +208,7 @@
     return [lab, at(0.54, 0.135, -Math.PI / 4), at(0.49, 0.175, Math.PI / 4)];
   });
   const STRONG = [[0.72, 0.28, 0.45], [0.62, 0.22, 0.48], [0.5, 0.18, 0.5]], DEPTH = [9, -8, 10];
-  let w = 0, h = 0, tx = 0, ty = 0, x = 0, y = 0, last = 0, drawn = 0, t = 0, dawn = 1, up = 0.12, opening_ = null;
+  let w = 0, h = 0, tx = 0, ty = 0, x = 0, y = 0, last = 0, drawn = 0, t = 0, front = 1, opening_ = null; // front: how far the first wave of colour has got
   const glow = (cx, cy, r, stops) => {
     const g = sky.createRadialGradient(cx, cy, 0, cx, cy, r);
     stops.forEach(([at, c, a]) => g.addColorStop(at, `rgb(${c[0]} ${c[1]} ${c[2]} / ${a})`));
@@ -220,11 +220,17 @@
     sky.fillStyle = "#06070c"; sky.fillRect(0, 0, back.width, back.height);
     const tone = [0, 1, 2].map((i) => toRgb([0, 1, 2].map((k) => palettes.reduce((sum, p, n) => sum + p[i][k] * mix.w[n], 0))));
     tone.forEach((c, i) => {
-      const [a, b, at] = STRONG[i], on = dawn * dawn * (3 - 2 * dawn);
-      glow(mid[i][0] + (Math.sin(t * 0.16 + i * 2.1) * 7 + x * DEPTH[i]) * vw, mid[i][1] + (Math.cos(t * 0.13 + i * 1.7) * 7 + y * DEPTH[i]) * vh, 45 * big, [[0, c, a * on], [at, c, b * on], [1, c, 0]]);
+      const [a, b, at] = STRONG[i];
+      glow(mid[i][0] + (Math.sin(t * 0.16 + i * 2.1) * 7 + x * DEPTH[i]) * vw, mid[i][1] + (Math.cos(t * 0.13 + i * 1.7) * 7 + y * DEPTH[i]) * vh, 45 * big, [[0, c, a], [at, c, b], [1, c, 0]]);
     });
+    const p = wave ? 1 - (1 - wave.t) ** 3 : 0;
+    if (front < 1) { // before the first wave it is dark, the colour comes with it
+      const g = sky.createRadialGradient(back.width / 2, innerHeight / 2 * sx, 0, back.width / 2, innerHeight / 2 * sx, Math.max(0.01, 112 * p * big)), dark = 1 - p ** 5;
+      g.addColorStop(0, "rgb(6 7 12 / 0)"); g.addColorStop(0.5, "rgb(6 7 12 / 0)"); g.addColorStop(1, `rgb(6 7 12 / ${dark})`);
+      sky.fillStyle = wave ? g : "#06070c"; sky.fillRect(0, 0, back.width, back.height);
+    }
     if (wave) { // a soft light runs out of the pressed colour
-      const p = 1 - (1 - wave.t) ** 3, a = 0.34 * Math.sin(Math.PI * Math.min(1, wave.t * 1.15 + 0.0)) * (1 - wave.t);
+      const a = 0.34 * (wave.strong ?? 1) * Math.sin(Math.PI * Math.min(1, wave.t * 1.15)) * (1 - wave.t);
       glow(wave.x * sx, wave.y * sx, (6 + 95 * p) * big, [[0, tone[0], 0], [0.45, tone[0], a * 0.35], [0.75, tone[0], a], [1, tone[0], 0]]);
     }
   };
@@ -237,7 +243,7 @@
     last = now;
     clock.forEach((step) => step(dt));
     opening_?.(dt);
-    if (wave && (wave.t += dt / 1.1) >= 1) wave = null;
+    if (wave && (wave.t += dt / 1.1) >= 1) { wave = null; front = 1; }
     if (calm.matches) { if (mixing) { mixing = mix.step(dt); draw(); } return; }
     t += dt;
     const k = 1 - Math.exp(-dt * 1.6), busy = opening_ || mixing || wave || Math.abs(tx - x) + Math.abs(ty - y) > 0.004;
@@ -246,35 +252,37 @@
     if (!busy && now - drawn < 30) return; // the slow drift alone needs only half of the frames
     drawn = now; draw();
   };
-  /* ── the opening: the same change of colours as with the buttons, all five after each other, with the logo in the middle ── */
+  /* ── the opening: the logo flies in and touches the background, the wave of the colour buttons runs out of it and leaves the page behind ── */
   const page = document.documentElement, opener = $("#opener");
   if (page.classList.contains("intro") && !calm.matches) {
     window.beateeOpens = true;
-    const quick = ["pointerdown", "wheel", "touchmove", "keydown", "scroll"], START = 0.55, EACH = 0.5, home = $("header .logo svg");
-    let time = 0, shown = 0, gone = false;
-    dawn = 0;
-    const end = () => { page.classList.remove("intro", "enter", "landed"); opened(); };
+    const quick = ["pointerdown", "wheel", "touchmove", "keydown", "scroll"];
+    let steady = 0, waited = 0, left = false, timer = 0;
+    front = 0; mix.w.fill(0); mix.w[4] = 1; // pink turns into violet on the way
     const leave = () => {
-      if (gone) return;
-      gone = true;
+      if (left) return;
+      left = true; clearTimeout(timer);
       quick.forEach((k) => removeEventListener(k, leave));
-      mix.aim(turn); mixing = true;
+      if (!wave) front = 1;
+      mixing = true; opening_ = null;
       page.classList.replace("intro", "enter");
-      const a = opener.getBoundingClientRect(), b = home.getBoundingClientRect(), s = b.height / a.height;
-      const fly = opener.animate([{ transform: "none" }, { transform: `translate(${b.left + b.width / 2 - a.left - (a.width * s) / 2}px, ${b.top - a.top}px) scale(${s})` }], { duration: 1000, easing: "cubic-bezier(.6, 0, .15, 1)", fill: "forwards" });
-      fly.onfinish = () => { page.classList.add("landed"); setTimeout(() => { opening_ = null; end(); }, 900); };
+      const o = getComputedStyle(opener).opacity;
+      opener.getAnimations().forEach((a) => a.cancel());
+      opener.animate([{ opacity: o, transform: "none" }, { opacity: 0, transform: "scale(1.12)" }], { duration: 240, easing: "ease-out" });
+      setTimeout(() => { page.classList.remove("intro", "enter"); opened(); }, 1450);
+    };
+    const touch = () => {
+      if (left) return;
+      wave = { x: w / 2, y: innerHeight / 2, t: 0, strong: 1.9 }; mixing = true;
+      opener.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 1, transform: "scale(.9)", offset: 0.28, easing: "cubic-bezier(.3, 0, .2, 1)" }, { opacity: 1, transform: "scale(1)" }], { duration: 480, easing: "ease-out", fill: "forwards" });
+      timer = setTimeout(leave, 520);
     };
     quick.forEach((k) => addEventListener(k, leave, { passive: true }));
-    opening_ = (dt) => {
-      time += dt;
-      dawn = Math.max(dawn, Math.min(1, Math.max(0, (time - 0.25) / 1.1)));
-      if (gone) dawn = Math.min(1, dawn + dt * 1.5);
-      const n = Math.floor((time - START) / EACH);
-      if (!gone && n > shown) { shown = n; if (n < dots.length) { mix.aim(n); mixing = true; } else leave(); }
-      // the logo takes the colour of the light around it and ends in the colour of the page
-      const lab = [0, 1, 2].map((k) => palettes.reduce((sum, p, i) => sum + p[0][k] * mix.w[i], 0)), k = dawn * dawn, lift = gone ? 0 : 0.12;
-      up += (lift - up) * Math.min(1, dt * 5);
-      opener.style.color = `rgb(${toRgb([1 + (lab[0] + up - 1) * k, lab[1] * k, lab[2] * k]).join(" ")})`;
+    opening_ = (dt) => { // it starts when the browser has finished loading and the frames come regularly
+      steady = dt < 0.022 ? steady + 1 : 0; waited += dt;
+      if (steady < 5 && waited < 0.9) return;
+      opening_ = null;
+      opener.animate([{ opacity: 0, transform: "scale(3.4)" }, { opacity: 1, offset: 0.55 }, { opacity: 1, transform: "scale(1)" }], { duration: 560, easing: "cubic-bezier(.5, 0, .85, .6)", fill: "forwards" }).onfinish = touch;
     };
   } else opened();
 
