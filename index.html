@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BEATEE</title>
+<meta name="claude:search" content="Home page of BEATEE, a free desktop app for music producers, with download buttons for Windows and Mac. Shows the app in real pictures with switchable tabs, a colour picker that repaints the page, supported DAWs, install steps and questions. Dark liquid glass look with soft moving colours. Landing page, product website.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="BEATEE keeps every beat you have made in one library, from any DAW, and lets you send it to other producers. Free for Windows and Mac.">
+<meta name="theme-color" content="#06070c">
+<meta property="og:title" content="BEATEE">
+<meta property="og:description" content="Every beat you have made, in one place. Free for Windows and Mac.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dominikrejnek-web.github.io/beatee-web/">
+<meta property="og:image" content="https://dominikrejnek-web.github.io/beatee-web/img/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div id="back" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="goo" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -9"/></filter>
+  <symbol id="mark" viewBox="6 8 102 114"><path d="M14 25Q14 16 21.8 20.5L92.2 60.5Q100 65 92.2 69.5L21.8 109.5Q14 114 14 105Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><g fill="currentColor"><rect x="27" y="54" width="7" height="22" rx="3.5"/><rect x="40.25" y="42.5" width="7" height="45" rx="3.5"/><rect x="54" y="51" width="7" height="28" rx="3.5"/><rect x="67" y="58" width="7" height="14.5" rx="3.5"/></g></symbol>
+  <symbol id="word" viewBox="12 10 1412 215"><path fill="currentColor" fill-rule="evenodd" d="M12 10H178C220 10 241 32 241 62C241 88 228 104 213 113C236 120 250 140 250 165C250 202 224 225 183 225H12ZM65 54V92H168C180 92 188 84 188 73S180 54 168 54ZM65 135V180H172C187 180 196 171 196 157.5S187 135 172 135ZM276 10H482V54H329V92H466V135H329V180H482V225H276ZM603 10H669L775 225H716L695 180H571L548 225H492ZM633 54L594 135H673ZM736 10H963V54H875V225H822V54H736ZM985 10H1190V54H1037V92H1174V135H1037V180H1190V225H985ZM1218 10H1424V54H1271V92H1408V135H1271V180H1424V225H1218Z"/></symbol>
+  <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></symbol>
+  <symbol id="mac" viewBox="0 0 24 24"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<header class="glass">
+  <a class="logo" href="#top" aria-label="BEATEE, back to the top"><svg width="25" height="28" style="color:var(--accent)"><use href="#mark"/></svg><svg width="92" height="14"><use href="#word"/></svg></a>
+  <nav aria-label="Page"><a href="#features">Features</a><a href="#colors">Colors</a><a href="#questions">Questions</a></nav>
+  <a class="go" href="#download">Download</a>
+</header>
+
+<main id="top">
+  <section class="first">
+    <div class="top">
+      <h1>Every beat you’ve made, in one place</h1>
+      <div>
+        <p>BEATEE finds the projects on your computer, from any DAW, and turns them into a library you can play, sort and share. It’s free.</p>
+        <div class="gets">
+          <a class="get glass" data-os="win" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.10_x64-setup.exe?download=BEATEE_0.9.10_x64-setup.exe"><svg width="26" height="26"><use href="#win"/></svg><span><b>Windows</b><small data-info>0.9.10, 9.6 MB</small></span></a>
+          <a class="get glass" data-os="mac" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.3_universal.dmg?download=BEATEE_0.9.3_universal.dmg"><svg width="26" height="28"><use href="#mac"/></svg><span><b>Mac</b><small data-info>0.9.3, 16.8 MB</small></span></a>
+        </div>
+        <div class="hint" id="hint">Windows 10 and 11, or macOS 13.4 and newer.</div>
+      </div>
+    </div>
+
+    <div class="app">
+      <div class="tabs glass" role="tablist" aria-label="Parts of BEATEE" style="--i:0">
+        <span class="drop"><i class="tail"></i><i class="head"></i></span>
+        <button role="tab" id="t0" aria-controls="screen" aria-selected="true">Library</button>
+        <button role="tab" id="t1" aria-controls="screen" aria-selected="false" tabindex="-1">Player</button>
+        <button role="tab" id="t2" aria-controls="screen" aria-selected="false" tabindex="-1">Messages</button>
+        <button role="tab" id="t3" aria-controls="screen" aria-selected="false" tabindex="-1">People</button>
+      </div>
+      <div class="screen glass"><div class="stack" id="screen" role="tabpanel" aria-labelledby="t0">
+        <img class="on" src="img/library.webp" width="2000" height="1250" alt="The BEATEE library: a grid of beats with covers, tempo, key, status and stars">
+        <img src="img/player.webp" width="2000" height="1250" alt="The fullscreen player with a cover spinning on a record and the queue beside it" loading="lazy">
+        <img src="img/messages.webp" width="2000" height="1250" alt="A chat between two producers with a shared note and a drum kit" loading="lazy">
+        <img src="img/community.webp" width="2000" height="1250" alt="The community page with producers to follow and message" loading="lazy">
+      </div></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2 class="lead">Less digging through folders, more finished beats</h2>
+    <div class="duo">
+      <div class="cell glass">
+        <div><h3>It reads your projects for you</h3><p>Pick your folders once. Tempo, key, plugins and hours of work come from the project files, and each render attaches to its beat. The files themselves stay untouched.</p></div>
+        <img class="edge" src="img/library-crop.webp" width="1200" height="760" alt="Beats with their tempo, key and time spent" loading="lazy">
+      </div>
+      <div class="cell glass">
+        <div><h3>A cover for every beat</h3><p>Use your own pictures, a ready image pack, or let BEATEE spread photos over the whole library.</p></div>
+        <div class="covers"><img src="covers/3.webp" alt="" loading="lazy"><img src="covers/7.webp" alt="" loading="lazy"><img src="covers/11.webp" alt="" loading="lazy"><img src="covers/13.webp" alt="" loading="lazy"><img src="covers/17.webp" alt="" loading="lazy"><img src="covers/14.webp" alt="" loading="lazy"></div>
+      </div>
+      <div class="cell glass wide">
+        <div><h3>Make beats together</h3><p>Message, call and share folders with the people you work with. On Windows you can show your screen in up to 1440p and 60 fps, so they see the project the way you do.</p></div>
+        <img class="edge" src="img/share.webp" width="1400" height="880" alt="Choosing a screen to share, with quality and smoothness settings" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section id="colors">
+    <div class="paint">
+      <div>
+        <h2>Make it look like you</h2>
+        <p>Pick a color and the whole app follows. Backgrounds, shapes, the sidebar and the player have their own settings too.</p>
+        <div class="dots" role="group" aria-label="Accent color">
+          <button aria-label="Violet" aria-pressed="true" style="--c:139 92 246" data-pic="library"></button>
+          <button aria-label="Blue" aria-pressed="false" style="--c:47 128 237" data-pic="library-blue"></button>
+          <button aria-label="Green" aria-pressed="false" style="--c:48 194 124" data-pic="library-green"></button>
+          <button aria-label="Orange" aria-pressed="false" style="--c:240 122 48" data-pic="library-orange"></button>
+          <button aria-label="Pink" aria-pressed="false" style="--c:240 80 150" data-pic="library-pink"></button>
+        </div>
+      </div>
+      <div class="screen glass"><div class="stack" id="paint"><img class="on" src="img/library.webp" width="2000" height="1250" alt="BEATEE in the chosen color" loading="lazy"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Works with the DAW you already use</h2>
+    <p>FL Studio projects show the most, down to plugins, samples and time spent. Other DAWs show what their files allow.</p>
+    <ul class="daws glass" id="daws"></ul>
+  </section>
+
+  <section id="download" class="end">
+    <h2>Get BEATEE</h2>
+    <p>Free, and no account needed for your own library. You sign in only for messages, sharing and the cloud.</p>
+    <div class="boxes">
+      <div class="box glass">
+        <h3>Windows 10 and 11</h3>
+        <a class="get glass" data-os="win" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.10_x64-setup.exe?download=BEATEE_0.9.10_x64-setup.exe"><svg width="26" height="26"><use href="#win"/></svg><span><b>Download for Windows</b><small data-info>0.9.10, 9.6 MB</small></span></a>
+        <ol><li>Open the downloaded file.</li><li>If Windows shows a blue warning, choose <strong>More info</strong>, then <strong>Run anyway</strong>. It appears because the app is still new to Windows.</li><li>Pick your project folders and let it scan.</li></ol>
+      </div>
+      <div class="box glass">
+        <h3>macOS 13.4 and newer</h3>
+        <a class="get glass" data-os="mac" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.3_universal.dmg?download=BEATEE_0.9.3_universal.dmg"><svg width="26" height="28"><use href="#mac"/></svg><span><b>Download for Mac</b><small data-info>0.9.3, 16.8 MB</small></span></a>
+        <ol><li>Open the file and drag BEATEE to <strong>Applications</strong>.</li><li>Open it once. If your Mac blocks it, go to <strong>System Settings, Privacy &amp; Security</strong> and choose <strong>Open Anyway</strong>.</li><li>One file works on both Apple silicon and Intel.</li></ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="questions">
+    <h2>Questions</h2>
+    <div class="faq">
+      <details class="glass" open><summary>Does BEATEE change my project files?<svg width="22" height="22"><use href="#plus"/></svg></summary><p>No. It only reads them. Sorting, merging and removing happens inside BEATEE, and your files stay where they are.</p></details>
+      <details class="glass"><summary>Who can see my beats?<svg width="22" height="22"><use href="#plus"/></svg></summary><p>Only you, until you share one. Your library lives on your computer, and the cloud is something you switch on yourself.</p></details>
+      <details class="glass"><summary>Is the Mac version the same?<svg width="22" height="22"><use href="#plus"/></svg></summary><p>Mostly. Mac releases can come out later than Windows ones, so the newest features may be missing for a while. The version is written on each download button.</p></details>
+      <details class="glass"><summary>How do I get new versions?<svg width="22" height="22"><use href="#plus"/></svg></summary><p>BEATEE checks by itself and updates from inside the app. Every update is signed and checked before it installs.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer><svg width="80" height="12" style="color:#fff"><use href="#word"/></svg><span>© 2026 BEATEE</span><span>Pictures show sample beats and people. DAW names and logos belong to their owners.</span></footer>
+
+<script src="site.js"></script>
+</body>
+</html>
