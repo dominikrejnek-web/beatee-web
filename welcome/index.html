@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEATEE</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../icon.svg">
+<script>
+  // the link from the email ends here; what came in the address is not needed, so it goes away at once
+  var bad = /[#&?]error/.test(location.hash + location.search);
+  history.replaceState(null, "", location.pathname);
+</script>
+<style>
+@font-face { font-family: "Inter Variable"; src: url(../inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+html { color-scheme: dark; background: #06070c; }
+body { min-height: 100svh; display: grid; place-items: center; padding: 32px 22px; color: #fff; text-align: center; font: 450 17px/1.55 "Inter Variable", system-ui, sans-serif; letter-spacing: -.011em;
+  background: radial-gradient(70vw 60vh at 8% 0%, rgb(109 63 214 / .6), transparent 75%), radial-gradient(65vw 65vh at 100% 15%, rgb(23 90 156 / .55), transparent 75%), radial-gradient(60vw 45vh at 55% 100%, rgb(91 31 99 / .6), transparent 80%) #06070c; }
+main { max-width: 480px; }
+.logo { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 44px; color: #fff; }
+h1 { font-size: clamp(34px, 8vw, 50px); font-weight: 620; line-height: 1.05; letter-spacing: -.033em; text-wrap: balance; }
+p { margin-top: 16px; color: rgb(255 255 255 / .78); text-wrap: pretty; }
+main a { color: #fff; }
+.go { display: inline-block; margin-top: 30px; padding: 13px 26px; border-radius: 99px; background: #fff; color: #0c0d17; font-weight: 600; text-decoration: none; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="6 8 102 114"><path d="M14 25Q14 16 21.8 20.5L92.2 60.5Q100 65 92.2 69.5L21.8 109.5Q14 114 14 105Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><g fill="currentColor"><rect x="27" y="54" width="7" height="22" rx="3.5"/><rect x="40.25" y="42.5" width="7" height="45" rx="3.5"/><rect x="54" y="51" width="7" height="28" rx="3.5"/><rect x="67" y="58" width="7" height="14.5" rx="3.5"/></g></symbol><symbol id="word" viewBox="12 10 1412 215"><path fill="currentColor" fill-rule="evenodd" d="M12 10H178C220 10 241 32 241 62C241 88 228 104 213 113C236 120 250 140 250 165C250 202 224 225 183 225H12ZM65 54V92H168C180 92 188 84 188 73S180 54 168 54ZM65 135V180H172C187 180 196 171 196 157.5S187 135 172 135ZM276 10H482V54H329V92H466V135H329V180H482V225H276ZM603 10H669L775 225H716L695 180H571L548 225H492ZM633 54L594 135H673ZM736 10H963V54H875V225H822V54H736ZM985 10H1190V54H1037V92H1174V135H1037V180H1190V225H985ZM1218 10H1424V54H1271V92H1408V135H1271V180H1424V225H1218Z"/></symbol></svg>
+<main>
+<a class="logo" href="../" aria-label="BEATEE home page"><svg width="34" height="38" aria-hidden="true"><use href="#mark"/></svg><svg width="150" height="23" aria-hidden="true"><use href="#word"/></svg></a>
+<h1>Your email is confirmed</h1>
+<p>Go back to BEATEE and sign in with your email and password.</p>
+<a class="go" href="../">Get BEATEE</a>
+</main>
+<script>
+  if (bad) {
+    document.querySelector("h1").textContent = "This link no longer works";
+    document.querySelector("p").textContent = "It may be too old or already used. Try to sign in to BEATEE first. If that does not work, register again and you will get a new email.";
+  }
+</script>
+</body>
+</html>
