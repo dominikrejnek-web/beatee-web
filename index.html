@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?9">
+<link rel="stylesheet" href="site.css?10">
 <script>
   // the opening plays when somebody comes to the top of the page; if the scripts do not come in time, the page shows by itself
   if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -53,7 +53,7 @@
     <h1>Every beat you’ve made, in one place</h1>
     <p>BEATEE finds the projects on your computer, from any DAW, and turns them into a library you can play, sort and share. It’s free.</p>
     <div class="gets">
-      <a class="get glass bend" data-os="win" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.11_x64-setup.exe?download=BEATEE_0.9.11_x64-setup.exe"><svg width="26" height="26"><use href="#win"/></svg><span><b>Windows</b><small data-info>0.9.11, 19.3 MB</small></span></a>
+      <a class="get glass bend" data-os="win" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.16_x64-setup.exe?download=BEATEE_0.9.16_x64-setup.exe"><svg width="26" height="26"><use href="#win"/></svg><span><b>Windows</b><small data-info>0.9.11, 19.3 MB</small></span></a>
       <a class="get glass bend" data-os="mac" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.3_universal.dmg?download=BEATEE_0.9.3_universal.dmg"><svg width="26" height="28"><use href="#mac"/></svg><span><b>Mac</b><small data-info>0.9.3, 16.8 MB</small></span></a>
     </div>
     <div class="hint" id="hint">Windows 10 and 11, or macOS 13.4 and newer.</div>
@@ -65,14 +65,16 @@
         <button role="tab" id="t1" aria-controls="screen" aria-selected="false" tabindex="-1">Player</button>
         <button role="tab" id="t2" aria-controls="screen" aria-selected="false" tabindex="-1">Calls</button>
         <button role="tab" id="t3" aria-controls="screen" aria-selected="false" tabindex="-1">Messages</button>
-        <button role="tab" id="t4" aria-controls="screen" aria-selected="false" tabindex="-1">People</button>
+        <button role="tab" id="t4" aria-controls="screen" aria-selected="false" tabindex="-1">Board</button>
+        <button role="tab" id="t5" aria-controls="screen" aria-selected="false" tabindex="-1">People</button>
       </div>
       <div class="screen glass"><div class="stack" id="screen" role="tabpanel" aria-labelledby="t0">
-        <video class="on" src="film/library.mp4" poster="film/library.webp" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="The library: a beat starts playing, gets five stars, and a search finds another one"></video>
-        <video src="film/player.mp4" data-poster="film/player.webp" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="The fullscreen player opens, the cover turns over to the next beat and the layout changes"></video>
-        <video src="film/calls.mp4" data-poster="film/calls.webp" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="A call of five producers grows over the window and one of them shares a project on the screen"></video>
-        <video src="film/messages.mp4" data-poster="film/messages.webp" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="A message is written and sent in a chat and another one gets a reaction"></video>
-        <video src="film/people.mp4" data-poster="film/people.webp" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="Following a producer, pinning another one to the sidebar and opening a profile"></video>
+        <video class="on" src="film/library.mp4?2" poster="film/library.webp?2" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="The library: a beat starts playing, gets five stars, and a search finds another one"></video>
+        <video src="film/player.mp4?2" data-poster="film/player.webp?2" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="The fullscreen player goes to the next beat, then turns into a vinyl and a bottom bar"></video>
+        <video src="film/calls.mp4?2" data-poster="film/calls.webp?2" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="A call of five producers, a shared project on the screen, and its window staying next to the library"></video>
+        <video src="film/messages.mp4?2" data-poster="film/messages.webp?2" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="A poll is sent to a group and the votes come in live"></video>
+        <video src="film/board.mp4?2" data-poster="film/board.webp?2" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="A shared board: friends circle a cover and move another one live while a tick and a note are added"></video>
+        <video src="film/people.mp4?2" data-poster="film/people.webp?2" width="1440" height="900" muted loop playsinline disablepictureinpicture preload="none" aria-label="Following a producer, pinning them to the sidebar and opening a profile"></video>
       </div></div>
     </div>
   </section>
@@ -82,11 +84,11 @@
     <div class="duo">
       <div class="cell glass wide rise">
         <div><h3>Share beats through the cloud</h3><p>You don’t need any storage of your own, BEATEE has it ready for you. Pick a beat, send it to a friend or a group, and they can play it right in the chat.</p></div>
-        <div class="film whole"><video src="film/cloud.mp4" data-poster="film/cloud.webp" width="1200" height="800" muted loop playsinline disablepictureinpicture preload="none" aria-label="A beat is picked from the library, sent into a chat and played there"></video></div>
+        <div class="film whole"><video src="film/cloud.mp4?2" data-poster="film/cloud.webp?2" width="1200" height="800" muted loop playsinline disablepictureinpicture preload="none" aria-label="A beat is picked from the library, sent into a chat and played there"></video></div>
       </div>
       <div class="cell glass rise">
-        <div><h3>It reads your projects for you</h3><p>Pick your folders once. Tempo, key and hours of work show up on their own, and your files stay untouched.</p></div>
-        <div class="film edge"><video src="film/reads.mp4" data-poster="film/reads.webp" width="960" height="772" muted loop playsinline disablepictureinpicture preload="none" aria-label="Beats filtered by their key and tempo"></video></div>
+        <div><h3>It reads your projects for you</h3><p>Pick your folders once. BEATEE reads the tempo from FL Studio, Ableton Live, Studio One and REAPER, and with FL Studio your hours of work too. Your files stay untouched.</p></div>
+        <div class="film edge"><video src="film/reads.mp4?2" data-poster="film/reads.webp?2" width="960" height="772" muted loop playsinline disablepictureinpicture preload="none" aria-label="Beats filtered by their key and tempo"></video></div>
       </div>
       <div class="cell glass rise">
         <div><h3>A cover for every beat</h3><p>Use your own pictures or a ready image pack, for one beat or the whole library.</p></div>
@@ -120,11 +122,11 @@
     <div class="duo even">
       <div class="cell glass rise">
         <div><h3>An app that fits your setup</h3><p>Choose from five themes, set the background, blur and shapes, rearrange the sidebar and give the player its own colors and animations.</p></div>
-        <div class="film edge"><video src="film/looks.mp4" data-poster="film/looks.webp" width="1080" height="704" muted loop playsinline disablepictureinpicture preload="none" aria-label="Switching between the five themes and the accent colors"></video></div>
+        <div class="film edge"><video src="film/looks.mp4?2" data-poster="film/looks.webp?2" width="1080" height="704" muted loop playsinline disablepictureinpicture preload="none" aria-label="Switching between the five themes and the accent colors"></video></div>
       </div>
       <div class="cell glass rise">
-        <div><h3>A profile that shows who you are</h3><p>Add a photo and banner, a glowing name, an avatar frame and badges. Put your best beats and drum kits right under it.</p></div>
-        <div class="film edge right"><video src="film/profile.mp4" data-poster="film/profile.webp" width="1080" height="704" muted loop playsinline disablepictureinpicture preload="none" aria-label="A producer profile with a moving avatar frame, a new follow and two hearts"></video></div>
+        <div><h3>A profile that shows who you are</h3><p>Pick a moving frame for your photo, a style for your name and a pattern for the banner. Put your best beats and drum kits right under it.</p></div>
+        <div class="film edge right"><video src="film/profile.mp4?2" data-poster="film/profile.webp?2" width="1080" height="704" muted loop playsinline disablepictureinpicture preload="none" aria-label="Choosing a moving frame around the photo, a name style and a banner pattern"></video></div>
       </div>
     </div>
   </section>
@@ -149,7 +151,7 @@
     <h2 class="rise">Get BEATEE</h2>
     <p>Free. You only need an account for messages, sharing and the cloud.</p>
     <div class="gets">
-      <a class="get glass bend" data-os="win" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.11_x64-setup.exe?download=BEATEE_0.9.11_x64-setup.exe"><svg width="26" height="26"><use href="#win"/></svg><span><b>Windows</b><small data-info>0.9.11, 19.3 MB</small></span></a>
+      <a class="get glass bend" data-os="win" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.16_x64-setup.exe?download=BEATEE_0.9.16_x64-setup.exe"><svg width="26" height="26"><use href="#win"/></svg><span><b>Windows</b><small data-info>0.9.11, 19.3 MB</small></span></a>
       <a class="get glass bend" data-os="mac" href="https://kiixykkdllwrczmzmypc.supabase.co/storage/v1/object/public/releases/BEATEE_0.9.3_universal.dmg?download=BEATEE_0.9.3_universal.dmg"><svg width="26" height="28"><use href="#mac"/></svg><span><b>Mac</b><small data-info>0.9.3, 16.8 MB</small></span></a>
     </div>
     <div class="hint">Your computer may ask before it opens a new app. <a href="#first-open">Here’s what to press.</a></div>
@@ -170,6 +172,6 @@
 
 <footer><svg width="80" height="12" style="color:#fff"><use href="#word"/></svg><div class="social" data-social></div><span>© 2026 BEATEE</span><a href="privacy/" style="color:inherit">Privacy</a><span>Videos show sample beats and people. DAW names and logos belong to their owners.</span></footer>
 
-<script src="site.js?9"></script>
+<script src="site.js?10"></script>
 </body>
 </html>
